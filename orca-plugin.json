@@ -1,0 +1,38 @@
+{
+  "manifestVersion": 2,
+  "id": "context-insights",
+  "name": "orca-context",
+  "description": "Context, usage and activity across agent sessions. Local transcript inspection, trends and file activity.",
+  "version": "1.0.0",
+  "engines": {
+    "orca": ">=1.4.299"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "main.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "context",
+        "title": "Orca Context",
+        "icon": "layers",
+        "entry": "panel.html",
+        "whenHidden": "close"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "history:read"
+    },
+    {
+      "kind": "storage:own"
+    }
+  ]
+}
