@@ -15,6 +15,7 @@ import {
   search,
   rows,
   matches,
+  inScope,
   workspacePicker,
   sessionCard,
   boot,
@@ -129,7 +130,7 @@ function splitDays(sessions) {
 }
 function overview() {
   const all = rows()
-    .filter((r) => !S.workspace || r.workspaceId === S.workspace)
+    .filter((r) => inScope(r))
     .filter(matches);
   const days = splitDays(all),
     dates = Array.from({ length: 56 }, (_, i) => today(55 - i));
@@ -243,10 +244,7 @@ function settings() {
 }
 function fleet() {
   const list = rows().filter(
-    (r) =>
-      (r.live || r.detail?.delegates.length) &&
-      matches(r) &&
-      (!S.workspace || r.workspaceId === S.workspace),
+    (r) => (r.live || r.detail?.delegates.length) && matches(r) && inScope(r),
   );
   const p = Math.min(S.page, Math.max(0, Math.ceil(list.length / 6) - 1));
   return `<div class="bar">${workspacePicker()}${search()}</div><article><h2>${t("编队成员", "Fleet")} · ${list.length}</h2>${

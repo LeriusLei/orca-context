@@ -188,3 +188,94 @@ test("Exclude inherited events in a seeded DSH transcript", () => {
   assert.equal(d.tokens, 12);
   assert.equal(d.detail.turns, 1);
 });
+
+test("Unlinked sources stay separate and folder hints never override the host", () => {
+  const row = {
+    sessionId: "a",
+    agent: "codex",
+    hostId: "local",
+    workspaceId: null,
+  };
+  const data = {
+    sessions: [
+      row,
+      { ...row, agent: "copilot" },
+      { ...row, workspaceId: "w" },
+      { ...row, hostId: "remote" },
+    ],
+    spaces: [{ id: "w", name: "Actual" }],
+    live: [],
+  };
+  const rows = merge(data, new Map([["a", { name: "Checkout", key: "demo" }]]));
+  assert.equal(new Set(rows.map((r) => r.projectId)).size, 4);
+  assert.deepEqual(
+    rows.map((r) => r.project),
+    ["Checkout", "", "Actual", ""],
+  );
+  assert.equal(rows[0].workspaceId, null);
+  assert.equal(merge(data)[0].source, "codex");
+});
+test("Matching uses only the local Codex header and never returns the parent directory", async () => {
+  const { projectHints } = await import("./local.mjs");
+  const root = await mkdtemp(join(tmpdir(), "captain-match-"));
+  const path = join(root, ".codex", "sessions", "2026", "01", "01");
+  await mkdir(path, { recursive: true });
+  const file = join(path, "rollout-demo-" + uuid + ".jsonl");
+  const row = {
+    agent: "codex",
+    hostId: "local",
+    sessionId: uuid,
+    createdAt: Date.UTC(2026, 0, 1),
+  };
+  const header = JSON.stringify({
+    type: "session_meta",
+    payload: { id: uuid, cwd: "/private/demo/checkout" },
+  });
+  await writeFile(file, header + "\ninvalid, private");
+  const out = await projectHints([row, { ...row, hostId: "remote" }], root);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].name, "checkout");
+  assert.ok(!JSON.stringify(out).includes("private"));
+  await writeFile(file, header.replace(uuid, "wrong"));
+  assert.deepEqual(await projectHints([row], root), []);
+});
+test("Common credential values and home names are masked", async () => {
+  const { mask } = await import("./analysis.mjs");
+  const s = mask(
+    "API_KEY=exampleCredential /home/exampleUser/app Bearer testSecretValue",
+  );
+  assert.ok(!/exampleCredential|exampleUser|testSecretValue/.test(s));
+});
+
+test("Bound 4,000 live entries across four workspaces after masking identifiers", async () => {
+  const { default: activate } = await import("./main.mjs");
+  const handlers = new Map();
+  const payloads = {
+    "workspace.list": {
+      workspaces: Array.from({ length: 4 }, (_, i) => ({
+        id: "w" + i,
+        name: "Shop",
+        hostId: "local",
+      })),
+    },
+    "workspace.readContext": { workspaceId: "w0" },
+    "agent.listSessions": { sessions: [], truncated: false },
+    "agents.list": {
+      agents: Array.from({ length: 1000 }, (_, i) => ({
+        title: "Review " + "a".repeat(130),
+        agent: "codex",
+        terminalId: "/private/" + i,
+        state: "working",
+      })),
+    },
+  };
+  activate({
+    host: { call: async (k) => payloads[k] },
+    panels: { handle: (key, cb) => handlers.set(key, cb) },
+  });
+  const result = await handlers.get("snapshot")({});
+  assert.ok(result.truncated);
+  assert.ok(result.live.length > 0);
+  assert.ok(!JSON.stringify(result).includes("/private/"));
+  assert.ok(Buffer.byteLength(JSON.stringify(result)) <= 800000);
+});

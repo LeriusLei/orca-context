@@ -1,5 +1,7 @@
-import { localDetail } from "./local.mjs";
-// Summary reads use Orca APIs. Only an explicit drill-down can read the corresponding local log.
+import { createHmac, randomBytes } from "node:crypto";
+import { mask } from "./analysis.mjs";
+import { localDetail, projectHints } from "./local.mjs";
+// Summaries use Orca APIs. File reads require a separate panel action.
 export default function activate(orca) {
   let catalog,
     last = 0,
@@ -8,6 +10,16 @@ export default function activate(orca) {
     cursor = 0,
     cache = new Map(),
     busy;
+  // Some hosts encode absolute paths in their opaque workspace and terminal IDs.
+  const salt = randomBytes(32);
+  const keyFor = (id) =>
+    !id || !/[\\/]/.test(id)
+      ? id
+      : "key-" +
+        createHmac("sha256", salt)
+          .update(String(id))
+          .digest("hex")
+          .slice(0, 24);
   const now = () => Date.now();
   const host = (method, args = {}) => orca.host.call(method, args);
   async function poll({ workspace, refresh } = {}) {
@@ -29,7 +41,9 @@ export default function activate(orca) {
       }
     }
     const all = catalog?.workspaces || [];
-    const scope = workspace ? all.find((w) => w.id === workspace) : null;
+    const scope = workspace
+      ? all.find((w) => keyFor(w.id) === workspace)
+      : null;
     if (workspace && !scope) warnings.push("workspace");
     const key = scope?.id || "";
     if (refresh || !hist || hist.key !== key || now() - readAt >= 15000) {
@@ -79,7 +93,7 @@ export default function activate(orca) {
           sessionId: r.sessionId || null,
           terminalId: r.terminalId || null,
           slot: i,
-          title: (r.task?.title || r.title || "").slice(0, 140),
+          title: mask(r.task?.title || r.title).slice(0, 140),
           agent: r.agent || "",
           state: r.state,
           stateStartedAt: r.stateStartedAt,
@@ -91,7 +105,12 @@ export default function activate(orca) {
       const data = await read("agents.list", {}, null);
       data?.agents.forEach((r, i) =>
         live.push({
-          ...r,
+          title: mask(r.task?.title || r.title).slice(0, 140),
+          agent: r.agent || "",
+          sessionId: r.sessionId || null,
+          terminalId: r.terminalId || null,
+          state: r.state,
+          stateStartedAt: r.stateStartedAt,
           slot: i,
           workspaceId: current?.workspaceId || null,
           hostId: "local",
@@ -99,28 +118,42 @@ export default function activate(orca) {
       );
     }
     const spaces = all.map((w) => ({
-      id: w.id,
-      name: w.name,
-      project: w.project || null,
-      projectId: w.projectId || null,
+      id: keyFor(w.id),
+      name: mask(w.name),
+      project: mask(w.project) || null,
+      projectId: keyFor(w.projectId) || null,
       hostId: w.hostId || "local",
-      branch: w.branch || null,
+      branch: mask(w.branch) || null,
       scanned: now() - (cache.get(w.id)?.at || 0) < 60000,
     }));
     const sessions = (hist?.sessions || []).map((r) => ({
-      ...r,
-      title: r.title.slice(0, 140),
+      sessionId: keyFor(r.sessionId),
+      agent: r.agent,
+      workspaceId: keyFor(r.workspaceId) ?? null,
+      hostId: r.hostId,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+      running: r.running,
+      totalTokens: r.totalTokens,
+      messageCount: r.messageCount,
+      branch: mask(r.branch),
+      title: mask(r.title).slice(0, 140),
     }));
     const out = {
       spaces,
-      live,
+      live: live.map((r) => ({
+        ...r,
+        workspaceId: keyFor(r.workspaceId),
+        terminalId: keyFor(r.terminalId),
+        sessionId: keyFor(r.sessionId),
+      })),
       sessions,
       warnings: [...new Set(warnings)],
       at: now(),
       truncated: !!(catalog?.truncated || hist?.truncated),
     };
     while (Buffer.byteLength(JSON.stringify(out)) > 800000) {
-      const arr = [sessions, live, spaces].sort(
+      const arr = [out.sessions, out.live, out.spaces].sort(
         (a, b) => b.length - a.length,
       )[0];
       arr.splice(Math.floor(arr.length * 0.8));
@@ -128,12 +161,19 @@ export default function activate(orca) {
     }
     return out;
   }
+  // The panel supplies no paths or IDs for folder matching. Only the current
+  // authorized, unscoped history may be inspected after a separate button click.
+  orca.panels.handle("folders", async () => {
+    if (!hist || hist.key || Date.now() - readAt > 60000) return [];
+    const known = new Set((catalog?.workspaces || []).map((w) => w.id));
+    return projectHints(hist.sessions.filter((r) => !known.has(r.workspaceId)));
+  });
   orca.panels.handle("detail", async (args) => {
     const row = hist?.sessions.find(
       (r) =>
         r.sessionId === args?.sessionId &&
         r.agent === args?.agent &&
-        r.workspaceId === args?.workspaceId &&
+        (keyFor(r.workspaceId) ?? null) === args?.workspaceId &&
         r.hostId === "local",
     );
     if (!row) return { error: "unlisted" };

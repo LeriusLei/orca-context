@@ -79,3 +79,41 @@ test("Losing history access leaves the live panel usable", async () => {
     throw Error("Missing partial flag");
   await instance.deactivate();
 });
+
+test("Snapshot excludes unexpected transcript and path fields", async () => {
+  const host = mockHost({
+    capabilities: grant,
+    results: {
+      "workspace.list": { workspaces: [], truncated: false },
+      "workspace.readContext": null,
+      "agents.list": {
+        agents: [
+          {
+            title: "Review",
+            agent: "codex",
+            privateField: "private",
+            sessionId: "s",
+          },
+        ],
+      },
+      "agent.listSessions": {
+        sessions: [
+          {
+            sessionId: "s",
+            hostId: "local",
+            agent: "codex",
+            title: "password=exampleCredential",
+            workspaceId: "space::/private/checkout",
+            cwd: "/private",
+            transcript: "private",
+          },
+        ],
+      },
+    },
+  });
+  const instance = await mountWorker(worker, { host });
+  const snapshot = await instance.request("snapshot", {});
+  if (/exampleCredential|private/.test(JSON.stringify(snapshot)))
+    throw Error("Unexpected field in panel snapshot");
+  await instance.deactivate();
+});

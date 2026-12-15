@@ -1,5 +1,19 @@
+export const mask = (value) =>
+  String(value ?? "")
+    .replace(
+      /\b(?:sk-[\w-]{12,}|gh[pousr]_[\w-]{12,}|github_pat_[\w-]{12,}|AKIA[A-Z0-9]{16})/gi,
+      "[redacted]",
+    )
+    .replace(
+      /\b(?:bearer\s+[\w./+=-]{6,}|(?:api[_-]?key|password|access[_-]?token|secret|authorization)["']?\s*[:=]\s*["']?(?:bearer\s+)?[^\s"'&,}]+)/gi,
+      "[redacted]",
+    )
+    .replace(
+      /(?:[a-z]:[\\/](?:Users|Documents and Settings)[\\/]|\/(?:home|Users)\/)[^\s/\\]+/gi,
+      "~",
+    );
 const clean = (s, n = 120) =>
-  String(s ?? "")
+  mask(s)
     .replace(/[\x00-\x1f]+/g, " ")
     .trim()
     .slice(0, n);
@@ -9,7 +23,7 @@ const time = (t) =>
 export const sum = (a, key) => a.reduce((p, x) => p + (x[key] ?? 0), 0);
 export const total = (a, key) =>
   a.some((x) => x[key] != null) ? sum(a, key) : null;
-export function merge(data) {
+export function merge(data, hints = new Map()) {
   const spaces = new Map(data.spaces.map((w) => [w.id, w])),
     items = new Map();
   function key(r) {
@@ -36,15 +50,29 @@ export function merge(data) {
   return [...items.entries()]
     .map(([id, r]) => {
       const w = spaces.get(r.workspaceId);
+      const hint =
+        !w &&
+        r.hostId === "local" &&
+        r.agent?.toLowerCase() === "codex" &&
+        hints.get(r.sessionId);
+      const source = !w && !hint ? r.agent || "Agent" : "";
+      const bucket = !w
+        ? JSON.stringify([
+            r.hostId || "local",
+            hint ? "folder" : "source",
+            hint?.key || source,
+          ])
+        : null;
       return {
         ...r,
         id,
-        workspace: w?.name || "",
-        project: w?.project || w?.name || "",
-        projectId: JSON.stringify([
-          r.hostId,
-          w?.projectId || w?.id || r.workspaceId,
-        ]),
+        bucket,
+        source,
+        workspace: w?.name || hint?.name || "",
+        project: w?.project || w?.name || hint?.name || "",
+        projectId:
+          bucket ||
+          JSON.stringify([r.hostId, w?.projectId || w?.id || r.workspaceId]),
         branch: r.branch || w?.branch,
         agent: r.agent || "Agent",
         title: r.title || r.agent || "Agent",

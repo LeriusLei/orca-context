@@ -1,55 +1,39 @@
-# orca-context · 上下文洞察
+[![English](images/en-active.svg)](README.md) [![简体中文](images/zh.svg)](README.zh-CN.md)
 
-Explore session usage, context changes, tools and files in an Orca Desktop sidebar. A community adaptation of the workflows in [dsh-context](https://github.com/bowenliang123/dsh-context), with a native Orca data adapter and a new implementation. The original DSH plugin stays installed separately.
+# Orca Context
 
-**用法**　从总览查看最近 7 天的用量和 8 周活动，按时间、工作区、名称筛选。进入会话后，选择 **读取此会话** 或 **打开本地记录**，检查请求、缓存、趋势、工具、文件和上下文事件。点击右上角的 **EN / 中文** 切换语言。
+![Orca Context](images/banner.jpg)
 
-- **Overview** · Select a day, switch ranges, filter by workspace, sort by usage, or search. The two chart series have independent scales. Sessions without detailed timestamps are assigned to the last activity date.
-- **Context** · Inspect recorded usage, cache coverage, paired tool time and composition. In settings you can enter optional USD rates per million input and output tokens for records with known input and output. Mixed models and discounts can change the actual bill. Missing values stay unknown.
-- **Trend and browser** · Switch between steps and turns, inspect totals or changes, step through excerpts, browse new content, the current turn or cumulative history, and switch to DNA mode. Recorded text can include earlier content that has already been compacted. Explicit snapshots take priority over the fallback character distribution.
-- **Fleet** · View live agents, recorded delegations and their timestamps. Click a member to open its detail. Settings control fleet visibility, tool and file order, and trend preferences.
-- **Quick view** · Use the panel's `/context` button on a detailed record to open its summary.
+**Which session used the most tokens this week?** Pick a day, sort by usage and open the run that stands out. See what changed between requests without leaving your Orca workspace.
 
-## 与原插件的区别 / Compatibility
+**[Download v1.1.0](https://github.com/LeriusLei/orca-context/releases/latest)** · Screenshots show sample data.
 
-原版 DSH 插件及其配置没有被修改。Orca 提供的是侧栏和会话摘要。详情依赖本机已有日志。这里的 `/context` 是面板按钮。Orca 不提供 DSH 的原生聊天标签、完整请求装配、全局系统提示词前后缀或供应商余额接口。本插件不改写用户消息。用量构成、价格和上下文窗口可见度取决于输入。不能把累计会话 Token 当成当前窗口占用。
+![Weekly token use and eight weeks of activity in the English sidebar](preview.png)
 
-The host cannot reproduce DSH chat injection, prompt assembly, slash-command registration, global system-prompt edits or provider balances. The UI reports the available evidence. The repository and product use **orca-context**. Its manifest ID is `context-insights` because Orca reserves the `orca-` prefix.
+### From a busy day to one request
 
-## Install · 安装
+- **Spot a spike.** Explore seven days of usage and eight weeks of activity. Narrow the view to a workspace, day or session.
+- **See what took space.** Open a local record to compare cached input, other input and output. Inspect tool calls, file activity and recorded context changes.
+- **Compare two moments.** Switch between steps and turns in **Trend**, then use the **Browser** or DNA view to inspect recorded excerpts.
 
-Requires **Orca Desktop 1.4.299+** with plugins enabled. This package ships its HTML, CSS and ES modules directly. No npm install or model key is needed.
+![Breakdown of an imported checkout session](images/detail.png)
 
-在 Orca 桌面版的插件设置中从 GitHub 仓库安装，或使用以下命令。安装前请核对 Orca 展示的权限并自行确认，启用后在侧栏打开插件。
+Orca summaries count usage on the last active day. Local traces use request times. Costs cover requests with a price or configured rate. Cumulative tokens and current context size are different measurements.
 
-```sh
-orca plugin install LeriusLei/orca-context
+## Install
+
+In Orca Desktop 1.4.299 or later, open **Settings → Plugins** and add this GitHub repository. Review the permissions, then open **Workspaces → Orca Context** in the right sidebar. Use the top-right language button for English or Chinese.
+
+```text
+https://github.com/LeriusLei/orca-context
 ```
 
-The CLI may return an approval request. Review the capabilities and use the confirmation shown by your own installation. You can also install an unpacked checkout with `orca plugin install .`. This repository targets desktop frames, including their local module loading.
+**Missing a project?** Sessions without a workspace are grouped by agent. Choose **Find unlinked projects → Match folders** to match local Codex session headers to folders. Clear the matches at any time.
 
-<img src="preview.png" alt="Synthetic sidebar example" width="365">
+**Privacy** · The worker runs with your account’s permissions and reads workspace, agent and session summaries. **Read this session** opens a matching local log and displays excerpts. The plugin makes no model calls and uploads no logs. Check visible text before sharing.
 
-*Illustration from the automated HTML panel test with synthetic data.*
+[Download ZIP](https://github.com/LeriusLei/orca-context/releases/download/v1.1.0/orca-context-1.1.0.zip) · [Usage guide and data limits](GUIDE.md)
 
-## Data and privacy · 数据边界
+---
 
-- The trusted Node worker runs with your account's access. It requests workspace, agent and history read permissions and private preference storage. The [Orca host API](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-host-api.md) provides live status and up to 200 history summaries per query. Select one workspace to narrow a truncated list. Remote history, hidden context and most subagent transcripts are unavailable.
-- The dashboard refreshes on host events and about every 6.5 seconds. Other workspaces are scanned in batches. History is cached for 15 seconds. Refresh forces a new query. Titles can include parts of prompts.
-- **Read this session** is an explicit, temporary local-file action. For a listed local Codex or Claude session with a UUID, the worker looks for a matching rollout under `~/.codex/sessions` near the recorded creation date, or an exact session filename under `~/.claude/projects`. It verifies the ID before returning excerpts and summary data to this plugin. Stop reading or return to the list to discard local details. Custom roots and WSL paths may need a manual import.
-- **Open local logs** accepts uncompressed JSON / JSONL, including supported Codex, Claude, DSH events and Captain trace fields. Up to 12 files, each at most 32 MiB and 60,000 events. Only the visible panel processes manual imports. Excerpts are limited to 3,000 characters and can be shortened to fit the bridge. Oversized detail responses require manual import. Close the panel or use **Clear imports** to discard imports.
-- 只在可信设备安装。标题、消息片段、工具和文件名可能含有隐私。汇总默认来自宿主。点击读取单个会话后才会尝试匹配本机日志。插件不发送模型请求，不上传日志，不控制终端，不更改历史会话。语言和显示偏好保存在插件自己的存储区。
-
-## Verify
-
-```sh
-orca plugin validate . --json
-orca plugin test . --json
-orca plugin check . --json
-node --test analysis.spec.mjs
-python ui_test.py
-```
-
-The worker tests use Orca's official mock host. Parser tests use Node 22+ and synthetic data. The optional HTML test needs Python 3.11+, Playwright and installed Chrome. Set `BROWSER_CHANNEL=chromium` to use Playwright's installed Chromium. It covers 128 members, simulated status updates, language changes, imports, malformed files and narrow layouts. The tests do not approve the plugin on your account.
-
-Licensed under [GPLv3](LICENSE). Independent community project. See the [Orca authoring guide](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-authoring.md) for the separate directory listing process.
+[GPLv3](LICENSE) · [Inspired by dsh-context](https://github.com/bowenliang123/dsh-context) · [Multi-Agent Captain](https://github.com/LeriusLei/multi-agent-captain-for-orca)

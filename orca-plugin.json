@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "context-insights",
   "name": "orca-context",
-  "description": "Context, usage and activity across agent sessions. Local transcript inspection, trends and file activity.",
-  "version": "1.0.0",
+  "description": "See which sessions used the most tokens. Inspect cache hits, tool activity and context changes in a local log.",
+  "version": "1.1.0",
   "engines": {
     "orca": ">=1.4.299"
   },
@@ -33,6 +33,27 @@
     },
     {
       "kind": "storage:own"
+    }
+  ],
+  "author": {
+    "name": "LeriusLei",
+    "url": "https://github.com/LeriusLei"
+  },
+  "repository": "https://github.com/LeriusLei/orca-context",
+  "license": "GPL-3.0-only",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.jpg",
+    "alt": "Orca Context with a stack of glass pages"
+  },
+  "screenshots": [
+    {
+      "path": "preview.png",
+      "alt": "Session activity, usage and cache hits for sample sessions"
+    },
+    {
+      "path": "images/detail.png",
+      "alt": "A sample local log with token, tool and timing breakdowns"
     }
   ]
 }

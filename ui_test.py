@@ -208,6 +208,21 @@ with sync_playwright() as pw:
     page.emulate_media(color_scheme="light")
     act("language")
     fit()
+    page.evaluate("""() => {
+      const r = {agent:'codex', sessionId:'abc', hostId:'local', title:'Plan',createdAt:Date.now(),updatedAt:Date.now(),totalTokens:24};
+      window.orca.plugin.request=async(n)=> n==='folders' ? [{sessionId:'abc',name:'Moonlight',key:'F'}] :
+      {spaces:[],live:[],sessions:[r],at:Date.now(),warnings:[]};
+    }""")
+    act("refresh")
+    expect(page.locator("main")).to_contain_text("Unlinked")
+    page.locator('details[data-fold="folders"] summary').click()
+    act("folders")
+    expect(page.locator("main")).to_contain_text("Moonlight")
+    page.locator('[data-field="workspace"]').select_option(index=1)
+    expect(page.locator("main")).to_contain_text("Moonlight")
+    page.locator('[data-field="workspace"]').select_option(index=0)
+    act("drop-folders")
+    expect(page.locator("main")).not_to_contain_text("Moonlight")
     assert not errors, errors
     b.close()
     print("OK: 128 members, host events, filters, locale, transcript, 4 widths")

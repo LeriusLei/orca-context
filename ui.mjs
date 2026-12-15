@@ -108,9 +108,74 @@ export const rows = () => {
     ...S.rows.filter((r) => r.hostId !== "local" || !ids.has(r.sessionId)),
   ];
 };
+let hints = new Map(),
+  finding = false,
+  matchRequested = false;
+const bucketName = (r) =>
+  r.source
+    ? r.source + t(" · 未关联", " · Unlinked")
+    : r.project + t(" · 文件夹", " · Folder");
+export function inScope(r) {
+  return !S.workspace || (r.bucket || r.workspaceId) === S.workspace;
+}
+function folders() {
+  if (S.selected || S.project || S.workspace) return "";
+  if (matchRequested)
+    return btn("drop-folders", t("清除文件夹匹配", "Clear folder matches"));
+  if (
+    !S.rows.some(
+      (r) =>
+        r.source && r.agent?.toLowerCase() === "codex" && r.hostId === "local",
+    )
+  )
+    return "";
+  return (
+    '<details data-fold="folders"><summary>' +
+    t("找回未关联的项目", "Find unlinked projects") +
+    "</summary><small>" +
+    t(
+      "只在本机检查未关联 Codex 会话的日志首行，按 ID 和文件夹匹配。仅面板打开期间有效。",
+      "Check the first line of unlinked local Codex logs for matching IDs and folders. Temporary, on this device.",
+    ) +
+    "</small>" +
+    btn(
+      "folders",
+      finding ? t("匹配中…", "Matching…") : t("匹配文件夹", "Match folders"),
+      "",
+      null,
+      "",
+      finding,
+    ) +
+    "</details>"
+  );
+}
+async function matchFolders() {
+  if (finding) return;
+  finding = true;
+  draw();
+  try {
+    const results = await api.plugin.request(
+      "folders",
+      {},
+      { timeoutMs: 18000 },
+    );
+    hints = new Map(results.map((v) => [v.sessionId, v]));
+    matchRequested = true;
+    S.message = t("已匹配会话 · ", "Matched sessions · ") + hints.size;
+  } catch {
+    S.message = t("无法匹配文件夹", "Folder matching unavailable");
+  } finally {
+    finding = false;
+    refresh();
+    draw();
+  }
+}
 export const workspacePicker = () =>
   pick("workspace", S.workspace, [
     ["", t("所有工作区", "All workspaces")],
+    ...new Map(
+      S.rows.filter((r) => r.bucket).map((r) => [r.bucket, bucketName(r)]),
+    ),
     ...S.spaces.map((w) => [
       w.id,
       [w.project, w.name, w.branch].filter(Boolean).join(" · "),
@@ -224,7 +289,8 @@ export function draw() {
    .filter(Boolean)
    .map((x) => '<div class="hint" role="status">' + x + "</div>")
    .join("")}
- ${view()}
+ ${folders()}
+ ${!S.at && !S.error && !S.files.length ? '<div class="blank" role="status">' + t("正在载入会话…", "Loading sessions…") + "</div>" : view()}
  <div class="bar"><small>${S.at ? t("更新于 ", "As of ") + when(S.at) : t("连接 Orca…", "Connecting…")}</small>${imports()}</div>`;
   for (const d of root.querySelectorAll("details"))
     if (last.includes(d.dataset.fold)) d.open = true;
@@ -242,17 +308,18 @@ export async function refresh(force = false) {
   }
   busy = true;
   const workspace = S.workspace;
+  const hostScope = S.spaces.some((w) => w.id === workspace) ? workspace : "";
   try {
     const res = await api.plugin.request(
       "snapshot",
-      { workspace, refresh: force },
+      { workspace: hostScope, refresh: force },
       { timeoutMs: 18000 },
     );
     if (workspace !== S.workspace) {
       again = true;
       return;
     }
-    const fresh = merge(res),
+    const fresh = merge(res, hints),
       prev = new Map(S.rows.map((r) => [r.id, r.state]));
     for (const r of fresh)
       if (r.live && prev.get(r.id) !== r.state)
@@ -297,6 +364,14 @@ function reset() {
 function handle(k, v) {
   S.message = "";
   if (["back", "session", "workspace", "clear", "forget"].includes(k)) forget();
+  if (k === "folders") return matchFolders();
+  if (k === "drop-folders") {
+    hints.clear();
+    matchRequested = false;
+    reset();
+    refresh();
+    return;
+  }
   if (k === "local") {
     selectedLog = v;
     readLog().then(draw);
