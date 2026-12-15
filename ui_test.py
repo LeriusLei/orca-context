@@ -124,6 +124,7 @@ with sync_playwright() as pw:
     expect(page.locator("main")).to_contain_text("128")
     act("language")
     expect(page.locator("main")).to_contain_text("Refresh")
+    expect(page.locator("h1")).to_have_text("Context Insights")
     act("language")
     act("refresh")
     fit()

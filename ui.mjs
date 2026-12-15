@@ -273,7 +273,7 @@ export function draw() {
     document.title === "orca-context"
       ? "M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"
       : "M4 12h7V5h8M11 12v7h8M2 10h4v4H2zM17 3h4v4h-4zM17 17h4v4h-4z";
-  root.innerHTML = `<header><h1><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linejoin="round"><path d="${icon}"/></svg></span>${document.title === "orca-context" ? t("上下文洞察", "Orca Context") : t("多智能体洞察", "Multi-Agent Captain")}</h1>
+  root.innerHTML = `<header><h1><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linejoin="round"><path d="${icon}"/></svg></span>${document.title === "orca-context" ? t("上下文洞察", "Context Insights") : t("多智能体洞察", "Multi-Agent Captain")}</h1>
  <div class="row">${btn("refresh", "↻ " + t("刷新", "Refresh"))}${btn("language", S.en ? "中文" : "EN")}</div></header>
  ${[
    S.error,

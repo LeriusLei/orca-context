@@ -1,9 +1,9 @@
 {
   "manifestVersion": 2,
   "id": "context-insights",
-  "name": "orca-context",
+  "name": "Context Insights for Orca",
   "description": "See which sessions used the most tokens. Inspect cache hits, tool activity and context changes in a local log.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "engines": {
     "orca": ">=1.4.299"
   },
@@ -14,7 +14,7 @@
     "panels": [
       {
         "id": "context",
-        "title": "Orca Context",
+        "title": "Context Insights",
         "icon": "layers",
         "entry": "panel.html",
         "whenHidden": "close"
@@ -44,7 +44,7 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/cover.jpg",
-    "alt": "Orca Context with a stack of glass pages"
+    "alt": "Context Insights for Orca with a stack of glass pages"
   },
   "screenshots": [
     {

@@ -6,7 +6,7 @@
 
 **这周哪次对话消耗的 Token 最多？** 点选日期，按用量排序，再打开对应会话，查看哪一次请求增长最多。
 
-**[下载 v1.1.0](https://github.com/LeriusLei/orca-context/releases/latest)** · 截图使用模拟数据。
+**[下载 v1.1.1](https://github.com/LeriusLei/orca-context/releases/latest)** · 截图使用模拟数据。
 
 ![近 7 天用量与 8 周活动图](preview.png)
 
@@ -22,7 +22,7 @@
 
 ## 安装
 
-在 Orca Desktop 1.4.299 或更高版本中，打开「设置 → 插件」，从 GitHub 添加下方仓库，检查权限并确认。切换到「工作区」，在右侧栏打开 **Orca Context**。右上角可切换中文和英文。
+在 Orca Desktop 1.4.299 或更高版本中，打开「设置 → 插件」，从 GitHub 添加下方仓库，检查权限并确认。切换到「工作区」，在右侧栏打开 **Context Insights**。右上角可切换中文和英文。
 
 ```text
 https://github.com/LeriusLei/orca-context
@@ -32,7 +32,7 @@ https://github.com/LeriusLei/orca-context
 
 **隐私**　插件以你的系统账户权限运行，默认读取工作区、智能体状态和会话摘要。「读取此会话」会打开匹配的本机日志并显示片段。插件不会上传日志或调用模型。分享前请检查可见标题和内容。
 
-[下载 ZIP](https://github.com/LeriusLei/orca-context/releases/download/v1.1.0/orca-context-1.1.0.zip) · [使用指南与数据范围](GUIDE.md)
+[下载 ZIP](https://github.com/LeriusLei/orca-context/releases/download/v1.1.1/orca-context-1.1.1.zip) · [使用指南与数据范围](GUIDE.md)
 
 ---
 

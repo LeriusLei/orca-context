@@ -1,12 +1,12 @@
 [![English](images/en-active.svg)](README.md) [![简体中文](images/zh.svg)](README.zh-CN.md)
 
-# Orca Context
+# Context Insights for Orca
 
-![Orca Context](images/banner.jpg)
+![Context Insights](images/banner.jpg)
 
 **Which session used the most tokens this week?** Pick a day, sort by usage and open the run that stands out. See what changed between requests without leaving your Orca workspace.
 
-**[Download v1.1.0](https://github.com/LeriusLei/orca-context/releases/latest)** · Screenshots show sample data.
+**[Download v1.1.1](https://github.com/LeriusLei/orca-context/releases/latest)** · Screenshots show sample data.
 
 ![Weekly token use and eight weeks of activity in the English sidebar](preview.png)
 
@@ -22,7 +22,7 @@ Orca summaries count usage on the last active day. Local traces use request time
 
 ## Install
 
-In Orca Desktop 1.4.299 or later, open **Settings → Plugins** and add this GitHub repository. Review the permissions, then open **Workspaces → Orca Context** in the right sidebar. Use the top-right language button for English or Chinese.
+In Orca Desktop 1.4.299 or later, open **Settings → Plugins** and add this GitHub repository. Review the permissions, then open **Workspaces → Context Insights** in the right sidebar. Use the top-right language button for English or Chinese.
 
 ```text
 https://github.com/LeriusLei/orca-context
@@ -32,7 +32,7 @@ https://github.com/LeriusLei/orca-context
 
 **Privacy** · The worker runs with your account’s permissions and reads workspace, agent and session summaries. **Read this session** opens a matching local log and displays excerpts. The plugin makes no model calls and uploads no logs. Check visible text before sharing.
 
-[Download ZIP](https://github.com/LeriusLei/orca-context/releases/download/v1.1.0/orca-context-1.1.0.zip) · [Usage guide and data limits](GUIDE.md)
+[Download ZIP](https://github.com/LeriusLei/orca-context/releases/download/v1.1.1/orca-context-1.1.1.zip) · [Usage guide and data limits](GUIDE.md)
 
 ---
 

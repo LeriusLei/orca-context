@@ -1,4 +1,4 @@
-# orca-context · 上下文洞察
+# Context Insights for Orca · 上下文洞察
 
 Explore session usage, context changes, tools and files in an Orca Desktop sidebar. A community adaptation of the workflows in [dsh-context](https://github.com/bowenliang123/dsh-context), with a native Orca data adapter and a new implementation. The original DSH plugin stays installed separately.
 
@@ -14,7 +14,7 @@ Explore session usage, context changes, tools and files in an Orca Desktop sideb
 
 原版 DSH 插件及其配置没有被修改。Orca 提供的是侧栏和会话摘要。详情依赖本机已有日志。这里的 `/context` 是面板按钮。Orca 不提供 DSH 的原生聊天标签、完整请求装配、全局系统提示词前后缀或供应商余额接口。本插件不改写用户消息。用量构成、价格和上下文窗口可见度取决于输入。不能把累计会话 Token 当成当前窗口占用。
 
-The host cannot reproduce DSH chat injection, prompt assembly, slash-command registration, global system-prompt edits or provider balances. The UI reports the available evidence. The repository and product use **orca-context**. Its manifest ID is `context-insights` because Orca reserves the `orca-` prefix.
+The host cannot reproduce DSH chat injection, prompt assembly, slash-command registration, global system-prompt edits or provider balances. The UI reports the available evidence. The repository remains **orca-context**. In the directory, look for **Context Insights for Orca**. The sidebar is labeled **Context Insights**. Its manifest ID is `context-insights` because Orca reserves the `orca-` prefix.
 
 ## Install · 安装
 
